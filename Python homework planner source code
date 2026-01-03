@@ -1,0 +1,206 @@
+import tkinter as tk
+from tkinter import messagebox
+from tkcalendar import Calendar
+from datetime import datetime
+import csv
+import os
+import re
+from tkinter import ttk
+from tkcalendar import DateEntry
+from datetime import datetime, timedelta
+
+
+
+
+
+
+
+
+window = tk.Tk()
+window.title("Homework Planner")
+window.config(bg="lightpink")
+#window.geometry("300x150")
+window.grid_rowconfigure(0, weight=1)
+window.grid_columnconfigure(0, weight=0)
+window.grid_columnconfigure(1, weight=1)
+#window.grid_columnconfigure(2, weight=1)
+
+
+
+
+#Organizes the labels, color, font, and size of the text so it is located on the left side of x-y coordinates
+#Used AI to get the syntax for font sizes and alignment of the labels using tkinter
+
+
+
+
+home_work = tk.Label(window, text = "Homework Reminder", background="violet", font=("Lucida", 15, "italic", "bold")).grid(row=0, column=0)
+
+
+
+
+
+
+
+
+subject_label = ttk.Label(window, text="Subject:", background="teal", font=("Lucida", 12, "italic"))
+subject_label.grid(row=1, column=0, padx=0, pady=0)
+subject_entry = ttk.Entry(window, foreground="blue")
+subject_entry.grid(row=1, column=1, padx=0, pady=0)
+
+
+
+
+#Used Calendar module where user can click on their assignments due date, instead of typing it out or causing spelling errors
+calendar_label = ttk.Label(window, text="Due Date:", background="teal", font=("Lucida", 12, "italic"))
+calendar_label.grid(row=2, column=0, padx=5, pady=5)
+calendar_entry = Calendar(window, foreground="pink",user_mode = 'day', year = 2025, month = 5, day = 22)
+calendar_entry.grid(row=2, column=1, padx=5, pady=5)
+
+
+
+
+
+
+
+
+description_label = ttk.Label(window, background="teal", text="Description:", font=("Lucida", 12, "italic"))
+description_label.grid(row=3, column=0, padx=5, pady=5)
+description_entry = ttk.Entry(window, foreground="orange")
+description_entry.grid(row=3, column=1, padx=5, pady=5)
+
+
+
+
+def get_choice_selection():
+    selected = choice.get()
+    return selected
+
+
+
+
+def save_user_data():
+        #Makes a list of headers in the CSV file so it organizes based on subject, due date, description, and status
+        header = ["Subject","Due Date","Description","Status"]
+        #.get() uses dictionary to access values associated with keys, instead of direct indexing where it provides safer way to retrieve values because it avoids keyerrors if not found.
+        subject = subject_entry.get()
+        selected_due_date = calendar_entry.get_date()
+        description = description_entry.get()
+        status = get_choice_selection()
+
+
+
+
+        if subject and selected_due_date and description:
+            current_file = os.path.isfile('user_homeworks.csv')
+       
+            with open('user_homeworks.csv', 'a', newline='') as file:
+                writer = csv.writer(file)
+                if not current_file:
+                    writer.writerow(header)
+                writer.writerow([subject, selected_due_date, description, status])
+
+
+
+
+            messagebox.showinfo("Your homework has been saved.")
+        else:
+            messagebox.showwarning("Please, input all information.")          
+
+
+
+
+def display_user_data():
+            if not os.path.isfile('user_homeworks.csv'):
+                  messagebox.showinfo("CSV file not found.")
+                  return
+           
+            popup_window = tk.Toplevel(window)
+            popup_window.title("Your Data")
+            popup_window.geometry("400x300")
+
+
+            tree = ttk.Treeview(popup_window, show='headings')
+            tree.pack(fill='both', expand=True)
+
+
+            with open ('user_homeworks.csv', newline='') as file:
+                  reader = csv.reader(file)
+                  headers = next(reader, None)
+                  if headers:
+                        tree["columns"] = headers
+                        for col in headers:
+                              tree.heading(col, text=col)
+                              tree.column(col, width=150, anchor='w')
+                              for row in reader:
+                                    tree.insert("", tk.END, values=row)
+
+
+tk.Button(window, command=save_user_data).grid(row=6, column=1, sticky='w')
+
+
+         
+
+
+
+
+
+
+
+
+submit_button = tk.Button(window, foreground="purple", text="Submit", background="teal", command=save_user_data)
+submit_button.grid(row=5, column=1, columnspan=2, pady=10)
+
+
+
+
+homework_checklist = tk.Label(window, background="teal", text="Checklist: ", font=("Lucida", 12, "italic"))
+homework_checklist.grid(row=7, column=1, padx=5, pady=5)
+
+
+homework_entry = ttk.Radiobutton(window, text="Complete", value="Complete")
+homework_entry.grid(row=6, column=1, padx=5, pady=5)
+choice = tk.StringVar(value="Complete")
+homework_entry = ttk.Radiobutton(window, text="In Progress", value="In Progress")
+homework_entry.grid(row=7, column=1, padx=5, pady=5)
+choice = tk.StringVar(value="In Progress")
+homework_entry = ttk.Radiobutton(window, text="Not Started", value="Not Started")
+homework_entry.grid(row=8, column=1, padx=5, pady=5)
+choice = tk.StringVar(value="Not Started")
+
+
+
+
+
+
+load_csv = tk.Button(window, foreground="purple", text="Load Data", background="teal", command=display_user_data)
+load_csv.grid(row=9, column=1, padx=5, pady=5)
+
+
+
+
+frame = tk.Frame(window)
+frame.grid(row=3, column=2)
+
+
+
+
+# tree = ttk.Treeview(frame)
+# tree.pack(fill=tk.BOTH, expand=True)
+
+
+
+
+window.mainloop()
+
+
+
+
+
+
+
+
+
+
+
+
